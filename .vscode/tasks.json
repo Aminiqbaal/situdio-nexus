@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Backend", "type": "shell", "command": "set -a; source .env; set +a; go run ./cmd/api", "options": { "cwd": "${workspaceFolder}/backend" }, "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Frontend", "type": "shell", "command": "npm start", "options": { "cwd": "${workspaceFolder}/frontend/angular-app" }, "isBackground": true, "problemMatcher": [], "presentation": { "panel": "dedicated" } },
+    { "label": "Start Situdio Nexus", "dependsOn": ["Backend", "Frontend"], "dependsOrder": "parallel", "problemMatcher": [] }
+  ]
+}
