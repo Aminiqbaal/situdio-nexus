@@ -7,7 +7,7 @@ import { from, firstValueFrom, switchMap } from 'rxjs';
 
 // Public web config (not a secret). Copy apiKey from Firebase console > Project settings.
 const fb = getAuth(initializeApp({ apiKey: 'AIzaSyDE3fS2ex_Yk6qI8ne3jFn92FF1ijZ9IOo', authDomain: 'cms-nexus-65d33.firebaseapp.com', projectId: 'cms-nexus-65d33' }));
-export const API = 'http://localhost:8080/api/v1';
+export const API = location.hostname === 'localhost' ? 'http://localhost:8080/api/v1' : 'https://situdio-nexus-api.vercel.app/api/v1';
 export interface Me { uid: string; role: 'admin' | 'client'; client_id: string }
 
 @Injectable({ providedIn: 'root' })
