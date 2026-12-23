@@ -10,6 +10,7 @@ import (
 
 	firebase "firebase.google.com/go/v4"
 	"github.com/gin-gonic/gin"
+	"google.golang.org/api/option"
 
 	"situdio-nexus/backend/internal/limit"
 	"situdio-nexus/backend/internal/tenant"
@@ -23,7 +24,12 @@ func str(m map[string]any, k string) string { s, _ := m[k].(string); return s }
 
 func main() {
 	ctx := context.Background()
-	app, err := firebase.NewApp(ctx, &firebase.Config{ProjectID: os.Getenv("FIREBASE_PROJECT_ID")})
+	// Hosts without Google credentials (such as Vercel) pass the key as a secret variable.
+	opts := []option.ClientOption{}
+	if key := os.Getenv("FIREBASE_CREDENTIALS_JSON"); key != "" {
+		opts = append(opts, option.WithCredentialsJSON([]byte(key)))
+	}
+	app, err := firebase.NewApp(ctx, &firebase.Config{ProjectID: os.Getenv("FIREBASE_PROJECT_ID")}, opts...)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -82,6 +88,10 @@ func main() {
 	if err := r.SetTrustedProxies(nil); err != nil {
 		log.Fatal(err)
 	}
+	// Behind Vercel's proxy the visitor address is in X-Real-IP.
+	if os.Getenv("VERCEL") != "" {
+		r.TrustedPlatform = "X-Real-IP"
+	}
 	limiter := limit.New(300, time.Minute)
 	r.Use(func(c *gin.Context) {
 		if !limiter.Allow(c.ClientIP(), time.Now()) {
@@ -108,5 +118,9 @@ func main() {
 	accountRoutes(admin, au, db)
 	presenceRoutes(api, admin, db)
 	routes(api, admin, db)
-	log.Fatal(r.Run(":8080"))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	log.Fatal(r.Run(":" + port))
 }
