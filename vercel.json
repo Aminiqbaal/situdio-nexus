@@ -1,0 +1,16 @@
+{
+  "services": {
+    "frontend": {
+      "root": "frontend/angular-app/",
+      "framework": "angular",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist/app/browser",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    },
+    "backend": { "root": "backend/", "framework": "go" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
